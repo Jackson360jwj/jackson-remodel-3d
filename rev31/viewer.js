@@ -1,3 +1,4 @@
+import {studio,material,mappedBox} from './materials.js?v=window1'
 import * as T from './three.js'
 import {OrbitControls} from './controls.js'
 const $=q=>document.querySelector(q), main=$('main'), renderer=new T.WebGLRenderer({antialias:true})
@@ -5,21 +6,29 @@ renderer.setPixelRatio(Math.min(devicePixelRatio,2))
 main.prepend(renderer.domElement)
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(68,1,.25,4000),controls=new OrbitControls(camera,renderer.domElement)
 scene.background=new T.Color(0xe6e2d9)
-const [palette,parts]=await fetch('model.json').then(r=>r.json())
+const [palette,parts]=await fetch('model.json?v=window1').then(r=>r.json())
 const upper=new T.Group()
 scene.add(upper)
-const mats=palette.map(([name,c,m,r,e])=>{
- let color=new T.Color(...c)
- return new T.MeshStandardMaterial({color,metalness:m*.24,roughness:r,emissive:color,emissiveIntensity:e*.42})
-})
+studio(scene)
+const mats=palette.map(material)
+renderer.shadowMap.enabled=true
+renderer.shadowMap.type=T.PCFSoftShadowMap
 const cube=new T.BoxGeometry(),round=new T.CylinderGeometry(.5,.5,1,32)
 for(const [x,y,z,w,h,d,i,a,roof,cylinder] of parts){
- const o=new T.Mesh(cylinder?round:cube,mats[i])
+ const o=new T.Mesh(cylinder?round:mappedBox(cube,palette[i][0],x,z,w,d),mats[i])
+ o.castShadow=!roof && !['Daylight','Plaster','Light','Cherry'].includes(palette[i][0])
+ o.receiveShadow=true
  o.scale.set(w,h,d);o.position.set(x,y,z);o.rotation.y=-a
  ;((roof || (y>=199 && z>330 && x>90 && x<170 && y<=220))?upper:scene).add(o)
 }
-scene.add(new T.HemisphereLight(0xfff9ef,0xe7d3c4,1.95))
-const sun=new T.DirectionalLight(0xfff4df,1.15);sun.position.set(350,470,160);scene.add(sun)
+scene.add(new T.HemisphereLight(0xfff9ef,0xe7d3c4,1.04))
+const sun=new T.DirectionalLight(0xfff4df,1.15);sun.position.set(550,427,312);sun.target.position.set(100,0,266)
+sun.castShadow=true
+sun.shadow.mapSize.set(2048,2048)
+Object.assign(sun.shadow.camera,{left:-360,right:360,top:350,bottom:-350,near:10,far:1200})
+sun.shadow.camera.updateProjectionMatrix()
+sun.shadow.normalBias=.28;sun.shadow.bias=-.00012
+scene.add(sun,sun.target)
 for(const [x,y,z] of [[90,95,160],[182,100,45],[255,85,207],[115,147,440],[17,92,211]]){
  const l=new T.PointLight(0xfff3dd,1450,290,1.9);l.position.set(x,y,z);scene.add(l)
 }
@@ -48,7 +57,7 @@ function show(){
  let [label,p,t,file]=views[index]
  if(!file)photo=false
  $('#still').hidden=!photo
- if(photo)$('#still').src='0'+file+'.jpg'
+ if(photo)$('#still').src='0'+file+'.jpg?v=window1'
  $('#photo').disabled=!file
  $('#title').textContent=label+(photo?' · Concept':'')
  $('#hint').textContent=photo?'Concept image · Use Explore 3D to check the layout.':'Drag to look around · Pinch or scroll to adjust · Right-drag to pan · Foyer, windows and stairs approximate'

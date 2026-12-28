@@ -24,7 +24,23 @@ def win(p,q,l=33,u=98,H=120,shut=False):
 W((0,-2),(234,-2));W((-2,0),(-2,131));W((70,0),(70,131),'Solid mudroom partition')
 W((0,131),(26,131));W((49,131),(72,131));seg((26,131),(49,131),102,36)
 W((-2,164),(-2,210));W((-2,240),(-2,305));seg((-2,210),(-2,240),102,36);W((42,177),(42,297),'Detached counter wall')
-W((232,0),(232,58));win((232,58),(232,94),42,76);W((232,94),(232,144),'East wall ends here')
+# Window starts at the refrigerator door plane, excluding projecting handles.
+door_center,door_depth=31,3
+left=door_center+door_depth/2
+right=left+36
+sill=42
+head=sill+30
+W((232,0),(232,left))
+W((232,right),(232,144),'East wall ends here')
+a,b=(232,left),(232,right)
+seg(a,b,sill/2,sill)
+seg(a,b,(120+head)/2,120-head)
+seg(a,b,(sill+head)/2,head-sill,glass,.4)
+for y in [left,right]:box(231.5,y,57,6,2,34,white)
+for z in [sill,head]:box(231.5,50.5,z,6,36,2,white)
+for j in [1,2,3]:box(231,left+9*j,57,1,.5,30,white)
+for z in [52,62]:seg(a,b,z,.5,white,2)
+
 W((234,142),(236,142));win((236,142),(276,142),30,94,120,True);W((276,142),(283,142))
 for p,q in [((282,142),(316,176)),((316,176),(316,250)),((316,250),(282,284))]:win(p,q,30,94,120,True)
 W((282,284),(276,284));win((276,284),(240,284),6,94);W((240,284),(230,284));W((232,284),(232,315))
@@ -61,7 +77,7 @@ for x in [133,147]:
  for y in [11,21]:cyl(x,y,37.3,4,.5,steel)
 box(140.25,12,69,30,24,4,steel);box(140.25,7,95.5,16,14,49,steel)
 box(193.25,15,36,36,30,72,black)
-for x,k in [(184.4,1),(202.1,-1)]:box(x,31,46,17.45,3,51,steel,.4);box(x+6*k,33,45,.8,1.7,30,steel);front(x,30,96,17.7,47)
+for x,k in [(184.4,1),(202.1,-1)]:box(x,door_center,46,17.45,door_depth,51,steel,.4);box(x+6*k,33,45,.8,1.7,30,steel);front(x,30,96,17.7,47)
 box(193.25,31,11,35.6,3,18,steel);box(193.25,15,96,36,29,48,oak)
 box(56,237,17,24,120,34,oak);box(56,237,35,24,120,2,stone);box(51,237,87,14,120,66,oak)
 for y in range(189,297,24):drawers(67.6,y,24,'E');upper(58,y,24,'E')
